@@ -1,0 +1,29 @@
+name: ai-dev
+on:
+  issues:
+    types: [labeled]
+
+concurrency:
+  group: ai-dev-${{ github.event.issue.number }}-${{ github.event.label.name }}
+
+jobs:
+  plan:
+    if: github.event.label.name == 'ai:plan'
+    permissions:
+      contents: read
+      issues: write
+    uses: yukijames25/ai-dev-hub/.github/workflows/plan.yml@v0.1
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+
+  implement:
+    if: github.event.label.name == 'ai:approved'
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    uses: yukijames25/ai-dev-hub/.github/workflows/implement.yml@v0.1
+    with:
+      test_command: python3 -m unittest discover -s tests -t .
+    secrets:
+      CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
