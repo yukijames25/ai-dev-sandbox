@@ -12,7 +12,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: yukijames25/ai-dev-hub/.github/workflows/plan.yml@v0.1.1
+    uses: yukijames25/ai-dev-hub/.github/workflows/plan.yml@main
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
@@ -22,7 +22,7 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
-    uses: yukijames25/ai-dev-hub/.github/workflows/implement.yml@v0.1.1
+    uses: yukijames25/ai-dev-hub/.github/workflows/implement.yml@main
     with:
       test_command: python3 -m unittest discover -s tests -t .
     secrets:
