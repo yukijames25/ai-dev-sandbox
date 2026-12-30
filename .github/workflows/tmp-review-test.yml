@@ -1,0 +1,57 @@
+name: tmp-review-test
+'on':
+  issues:
+    types:
+    - labeled
+jobs:
+  review:
+    if: github.event.label.name == 'test:review' && github.actor == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      issues: read
+    steps:
+    - uses: actions/checkout@v6
+      with:
+        persist-credentials: false
+    - run: mv tmp-review/change.patch . && git apply change.patch
+    - id: claude
+      uses: anthropics/claude-code-action@v1
+      with:
+        claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        github_token: ${{ github.token }}
+        prompt: 'あなたは実装に関わっていないレビュー担当です。ファイルは変更しないでください。
+
+          AGENTS.mdがあれば読み、change.patch（今回の差分。適用済み）を、下の計画と周辺のコードに照らして確認してください。
+
+          要件漏れ、バグ、セキュリティ、テスト不足を探し、コードで根拠を確かめられたものだけを挙げてください。
+
+          好みの問題は挙げないでください。問題がなければfindingsを空にしてください。日本語で書いてください。
+
+
+          # 計画
+
+          要件:
+
+          - `duration.py`に`parse_duration(text)`を追加する。「1時間30分」は90、「1時間」は60、「45分」は45を返す。
+
+          - 形式に合わない文字列（空文字、「abc」など）は`ValueError`を出す。
+
+          テスト: 上の全ケースを追加する。
+
+          '
+        claude_args: '--model sonnet
+
+          --max-turns 30
+
+          --allowedTools "Read,Glob,Grep"
+
+          --disallowedTools "Bash,Edit,Write,NotebookEdit,WebFetch,WebSearch"
+
+          --json-schema ''{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"enum":["high","medium","low"]},"file":{"type":"string"},"line":{"type":"integer"},"problem":{"type":"string"},"evidence":{"type":"string"}},"required":["severity","file","problem","evidence"]}}},"required":["findings"]}''
+
+          '
+    - env:
+        R: ${{ steps.claude.outputs.structured_output }}
+      run: echo "RESULT:$R"
