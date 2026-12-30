@@ -12,7 +12,7 @@ jobs:
     permissions:
       contents: read
       issues: write
-    uses: yukijames25/ai-dev-hub/.github/workflows/plan.yml@main
+    uses: yukijames25/ai-dev-hub/.github/workflows/plan.yml@show-error
     secrets:
       CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
 
